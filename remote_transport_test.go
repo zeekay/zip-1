@@ -152,3 +152,33 @@ func TestProxy_ServeOnlyTransportCannotDial(t *testing.T) {
 		t.Fatalf("Proxy on a serve-only transport: err=%v, want a 'cannot dial' error", err)
 	}
 }
+
+// TestProxy_KeepsAnEncodedSlashInOneSegment proves a percent-encoded slash
+// reaches the plugin as one segment, over the colocated transport a host uses
+// for every plugin. The plugin's router matches its raw path and decodes the
+// parameter, so a.b/c arrives as one name; decoded on the hop, it was two
+// segments and the route answered 404.
+func TestProxy_KeepsAnEncodedSlashInOneSegment(t *testing.T) {
+	sock := filepath.Join(sockDir(t), "git.sock")
+
+	plugin := zip.New(zip.Config{AppName: "git", DisableStartupMessage: true})
+	plugin.Raw("GET", "/v1/git/repos/:name", func(c *zip.Ctx) error {
+		return c.JSON(200, map[string]string{"name": c.Param("name")})
+	})
+	go func() { _ = plugin.Listen(sock) }()
+	defer func() { _ = plugin.Shutdown() }()
+	waitSocket(t, sock)
+
+	core := zip.New(zip.Config{AppName: "core", DisableStartupMessage: true})
+	core.Use(must(zip.Proxy("/v1/git", sock)))
+
+	for path, want := range map[string]string{
+		"/v1/git/repos/hanzo-inc%2Fcloud": "hanzo-inc/cloud",
+		"/v1/git/repos/plain":             "plain",
+	} {
+		status, body := call(t, core, "GET", path, "")
+		if status != 200 || !strings.Contains(body, `"name":"`+want+`"`) {
+			t.Fatalf("GET %s through the unix mount: status=%d body=%q, want name %q", path, status, body, want)
+		}
+	}
+}

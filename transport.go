@@ -430,6 +430,15 @@ func forward(ctx context.Context, req *fasthttp.Request, resp *fasthttp.Response
 		host = string(inbound)
 	}
 	req.SetHost(host)
+	// The path goes out as it came in. Once anything has parsed the URI —
+	// routing has — fasthttp re-serializes the request target from the
+	// NORMALIZED path unless told not to: %2F decoded into a slash, ".."
+	// resolved. That turns one operation's percent-encoded argument into path
+	// structure on the far side (GET /repos/a%2Fb arrived as /repos/a/b and
+	// matched nothing), the hazard the http and https dialers already refuse with
+	// their own flag. The request's flag covers every transport, the ZAP codec
+	// included, which writes req.RequestURI() verbatim.
+	req.URI().DisablePathNormalizing = true
 	if path != "" {
 		req.URI().SetPath(path)
 	}
