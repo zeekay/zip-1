@@ -161,6 +161,13 @@ type Config struct {
 	// (DefaultScheme), which those two clients cannot speak.
 	OpsAddr string
 
+	// CertFile and KeyFile are the PEM certificate chain and private key a
+	// listener that terminates TLS itself presents. Only the webtransport
+	// scheme needs them: a browser's WebTransport session is QUIC, which the
+	// ingress passes through as UDP rather than terminating, so the
+	// certificate for the edge's hostname lives with the listener.
+	CertFile, KeyFile string
+
 	// TrustProxy says this app sits behind a proxy whose forwarded headers may
 	// be believed — and it is OFF by default, deliberately.
 	//

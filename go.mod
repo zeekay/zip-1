@@ -33,6 +33,7 @@ require (
 	github.com/zap-proto/go v1.8.3
 	github.com/zap-proto/http v0.3.12
 	github.com/zap-proto/mcp v1.0.5
+	zap-proto.io/go v1.9.3
 	golang.org/x/sys v0.45.0
 	golang.org/x/tools v0.45.0
 )

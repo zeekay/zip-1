@@ -104,6 +104,15 @@ var (
 			},
 			Dial: func(addr string) Client { return http.Dial(NetworkOf(addr), addr) },
 		},
+		// A browser's native ZAP: router envelopes on a WebTransport stream
+		// (HTTP/3), answered by the SAME handler as every other listener.
+		// webtransport://:4433/v1/zap binds UDP 4433 and admits sessions at
+		// /v1/zap; Config.CertFile and KeyFile carry the certificate.
+		"webtransport": {
+			Serve: func(addr string, h fasthttp.RequestHandler) Server {
+				return &webTransportServer{addr: addr, handler: h, done: make(chan struct{})}
+			},
+		},
 		"http": {
 			Serve: func(addr string, h fasthttp.RequestHandler) Server {
 				return &httpServer{addr: addr, srv: &fasthttp.Server{Handler: h}}
