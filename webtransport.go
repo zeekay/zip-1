@@ -30,6 +30,7 @@ type webTransportServer struct {
 	srv       *zapquic.WebTransportServer
 	done      chan struct{}
 	closeOnce sync.Once
+	mu        sync.Mutex // guards srv: set by ListenAndServe, read by Close
 }
 
 func (w *webTransportServer) applyConfig(cfg Config) { w.cert, w.key = cfg.CertFile, cfg.KeyFile }
@@ -47,24 +48,29 @@ func (w *webTransportServer) ListenAndServe() error {
 	if err != nil {
 		return err
 	}
+	w.mu.Lock()
 	w.srv = srv
+	w.mu.Unlock()
 	<-w.done
 	return nil
 }
 
 func (w *webTransportServer) Close() error {
 	w.closeOnce.Do(func() { close(w.done) })
-	if w.srv == nil {
+	w.mu.Lock()
+	srv := w.srv
+	w.mu.Unlock()
+	if srv == nil {
 		return nil
 	}
-	return w.srv.Close()
+	return srv.Close()
 }
 
 // open admits a session and returns what answers its envelopes. The session
 // path is the route every envelope is sent to; the CONNECT request's headers
 // are NOT carried over, because a browser page chooses them and identity
 // headers are the gateway's to set, not the page's.
-func (w *webTransportServer) open(r *http.Request) transport.Dispatch {
+func (w *webTransportServer) open(r *http.Request, sess *zapquic.Session) transport.Dispatch {
 	target := r.URL.RequestURI()
 	var remote net.Addr
 	if a, err := net.ResolveUDPAddr("udp", r.RemoteAddr); err == nil {
@@ -97,6 +103,7 @@ func (w *webTransportServer) open(r *http.Request) transport.Dispatch {
 		}
 		req.SetBody(call.Payload)
 		rc.Init(&req, remote, nil)
+		rc.SetUserValue(pushKey{}, pusher{sess, call.PromiseID})
 		w.handler(&rc)
 		if rc.Response.IsBodyStream() {
 			// A stream has no end an envelope could carry.
@@ -116,4 +123,28 @@ func headerSafe(s string) bool {
 		}
 	}
 	return true
+}
+
+// pushKey names the request-scoped slot holding the session a request arrived on.
+type pushKey struct{}
+
+type pusher struct {
+	sess      *zapquic.Session
+	promiseID uint32
+}
+
+// Pusher is the way a handler answers a request more than once. It returns a
+// function that writes an envelope under THIS request's promise — the
+// subscription id the client registered — and the channel that closes when the
+// session ends. ok is false for a request that did not arrive over a
+// webtransport:// session. The function outlives the handler and the Ctx; it is
+// safe from any goroutine.
+func (c *Ctx) Pusher() (push func(status int, body []byte) error, done <-chan struct{}, ok bool) {
+	p, ok := c.fc.RequestCtx().UserValue(pushKey{}).(pusher)
+	if !ok {
+		return nil, nil, false
+	}
+	return func(status int, body []byte) error {
+		return p.sess.Push(p.promiseID, uint32(status), body)
+	}, p.sess.Done(), true
 }

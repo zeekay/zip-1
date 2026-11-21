@@ -65,6 +65,23 @@ func TestWebTransportServesTheAppsHandler(t *testing.T) {
 	cert, key := certFiles(t)
 	app := New(Config{AppName: "wt", CertFile: cert, KeyFile: key})
 	app.Raw("POST", "/v1/zap/:id", func(c *Ctx) error {
+		if string(c.Body()) == "events" {
+			push, done, ok := c.Pusher()
+			if !ok {
+				return c.String(500, "no session")
+			}
+			go func() {
+				for _, e := range []string{"e1", "e2"} {
+					select {
+					case <-done:
+						return
+					default:
+					}
+					_ = push(200, []byte(e))
+				}
+			}()
+			return c.String(200, "sub")
+		}
 		return c.String(200, c.Param("id")+"|"+c.Header("Authorization")+"|"+c.Header("X-Zap-Method")+"|"+string(c.Body()))
 	})
 	app.Raw("POST", "/v1/zap/:id/nope", func(c *Ctx) error { return c.String(403, "no") })
@@ -117,6 +134,29 @@ func TestWebTransportServesTheAppsHandler(t *testing.T) {
 	// The bearer is the session's, not the envelope's.
 	if r := ask(rpc.Call{Method: 0, PromiseID: 2, Payload: []byte("b")}); r.PromiseID != 2 || string(r.Body) != "cell|Bearer tok|0|b" {
 		t.Fatalf("second = %d %q", r.PromiseID, r.Body)
+	}
+	// A handler keeps the session's pusher and writes under its promise.
+	if err := zapquic.WriteEnvelope(st, rpc.BuildRequest(rpc.Call{PromiseID: 4, Payload: []byte("events")})); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for len(got) < 3 {
+		env, err := zapquic.ReadEnvelope(st)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, _ := rpc.ParseResponse(env)
+		if r.PromiseID != 4 || r.Status != 200 {
+			t.Fatalf("envelope %d/%d", r.PromiseID, r.Status)
+		}
+		got = append(got, string(r.Body))
+	}
+	if got[0] != "sub" || got[1] != "e1" || got[2] != "e2" {
+		// the pushes may land before the ack; all three must arrive under the promise
+		seen := map[string]bool{got[0]: true, got[1]: true, got[2]: true}
+		if !seen["sub"] || !seen["e1"] || !seen["e2"] {
+			t.Fatalf("got %v", got)
+		}
 	}
 	// A token that cannot be a header value is refused, never forwarded.
 	if r := ask(rpc.Call{PromiseID: 3, Cap: []byte("x\r\nX-Hanzo-Admin: 1")}); r.Status != rpc.StatusUnauthorized {
