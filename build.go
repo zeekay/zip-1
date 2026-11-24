@@ -180,7 +180,11 @@ func composeOps(occ []occurrence) []*registeredOp {
 //     costs the definition's middleware its coverage of unmatched paths — a
 //     definition does not answer for addresses it does not declare.
 func (a *App) materialise(occ []occurrence, ctl []route) *fiber.App {
-	f := fiber.New(a.fiberConfig(composeOAuth(occ)))
+	var disc *discoverIndex
+	if !a.cfg.OpenAPI.Disabled {
+		disc = buildDiscoverIndex(occ)
+	}
+	f := fiber.New(a.fiberConfig(composeOAuth(occ), disc))
 	// The report goes on FIRST, so it is outermost: it observes every request
 	// this router answers, including the ones that match no route and the ones a
 	// later middleware refuses. An app gets it by being built, which is the whole
@@ -313,7 +317,7 @@ func (a *App) Lint() []string {
 // every rematerialisation agree. oauth is the address set the error handler
 // answers RFC 6749 at, which is a property of the routes this generation holds
 // and so arrives with them.
-func (a *App) fiberConfig(oauth map[string]bool) fiber.Config {
+func (a *App) fiberConfig(oauth map[string]bool, disc *discoverIndex) fiber.Config {
 	fcfg := fiber.Config{
 		AppName:         a.cfg.AppName,
 		BodyLimit:       a.cfg.BodyLimit,
@@ -343,7 +347,7 @@ func (a *App) fiberConfig(oauth map[string]bool) fiber.Config {
 	if a.cfg.ErrorHandler != nil {
 		fcfg.ErrorHandler = a.cfg.ErrorHandler
 	} else {
-		fcfg.ErrorHandler = refusing(oauth)
+		fcfg.ErrorHandler = refusing(oauth, disc)
 	}
 	return fcfg
 }

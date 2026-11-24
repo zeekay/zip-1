@@ -6,6 +6,7 @@ package zip
 import (
 	"errors"
 	"net/http"
+	"net/url"
 
 	fiber "github.com/zap-proto/fiber/v3"
 )
@@ -118,9 +119,25 @@ func oauthCode(status int) string {
 // RFC 6749. The map is built with the router (see [composeOAuth]) and read only
 // once a request has already failed, so an app declaring no OAuth surface
 // carries a nil map and pays one nil-map lookup on the error path.
-func refusing(oauth map[string]bool) fiber.ErrorHandler {
+func refusing(oauth map[string]bool, disc *discoverIndex) fiber.ErrorHandler {
 	return func(c fiber.Ctx, err error) error {
 		e := refusal(err)
+		// Enrich router-produced 404/405 (never handler-returned *HTTPError) with
+		// nearby typed operations so callers immediately discover valid paths/verbs.
+		var fe *fiber.Error
+		if disc != nil && errors.As(err, &fe) && (fe.Code == http.StatusNotFound || fe.Code == http.StatusMethodNotAllowed) {
+			if pref, ops := disc.hintFor(fe.Code, c.Path()); len(ops) > 0 {
+				e = &HTTPError{
+					Status: e.Status,
+					Code:   e.Code,
+					Msg:    e.Msg,
+					Detail: map[string]any{
+						"operations":  ops,
+						"describedby": SpecPath + "?path=" + url.QueryEscape(pref),
+					},
+				}
+			}
+		}
 		c.Status(e.Status)
 		if oauth[c.Method()+" "+c.Route().Path] {
 			return c.JSON(e.oauth(), mimeJSON)

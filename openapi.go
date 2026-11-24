@@ -45,15 +45,47 @@ func (a *App) installOpenAPIRoutes() {
 	}
 	spec := a.buildOpenAPI()
 	specJSON, _ := jsonenc.Marshal(spec)
+	occ := a.plan()
+	idx := buildDiscoverIndex(occ)
 
 	a.control(fiber.MethodGet, SpecPath, func(fc fiber.Ctx) error {
+		filter := SpecFilter{
+			Path:      fc.Query("path"),
+			Tag:       fc.Query("tag"),
+			Operation: fc.Query("operation"),
+		}
+		if filter.Tag == "" {
+			filter.Tag = fc.Query("capability")
+		}
+		if filter.Empty() {
+			fc.Set("Content-Type", "application/json")
+			return fc.Send(specJSON)
+		}
+		sliced, matched := SliceOpenAPI(spec, filter)
+		if matched == 0 {
+			detail := map[string]any{}
+			if idx != nil {
+				if len(idx.prefixes) > 0 {
+					detail["available_prefixes"] = idx.prefixes
+				}
+				if len(idx.tags) > 0 {
+					detail["available_tags"] = idx.tags
+				}
+			}
+			return ErrNotFound("no operations match filter").With(detail)
+		}
+		b, err := jsonenc.Marshal(sliced)
+		if err != nil {
+			return err
+		}
 		fc.Set("Content-Type", "application/json")
-		return fc.Send(specJSON)
+		return fc.Send(b)
 	})
 	a.control(fiber.MethodGet, DocsPath, func(fc fiber.Ctx) error {
 		fc.Set("Content-Type", "text/html; charset=utf-8")
 		return fc.SendString(swaggerHTML)
 	})
+	a.installDiscoveryRoutes(occ, idx)
 }
 
 // buildOpenAPI walks the registered typed ops and builds an OpenAPI 3.1
