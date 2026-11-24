@@ -14,7 +14,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/zap-proto/zip/internal/addr"
+	"zap-proto.io/zip/internal/addr"
 	"go/ast"
 	"go/constant"
 	"go/parser"
@@ -28,13 +28,13 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"github.com/zap-proto/zip/internal/jsontag"
+	"zap-proto.io/zip/internal/jsontag"
 )
 
 // ZipPkg is the package whose generic registrars this pass recognises. Matching
 // on the import path rather than on the local name means an aliased import, a
 // dot import and a plain one all resolve the same.
-const ZipPkg = "github.com/zap-proto/zip"
+const ZipPkg = "zap-proto.io/zip"
 
 // verbs are the typed registrars and the method each one registers. An untyped
 // app.Get has no In/Out and therefore no schema, no MCP tool and nothing here to

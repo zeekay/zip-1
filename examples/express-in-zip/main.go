@@ -26,9 +26,9 @@ import (
 
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/js"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/js"
+	"zap-proto.io/zip/middleware"
 )
 
 //go:embed app.ts

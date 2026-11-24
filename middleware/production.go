@@ -1,6 +1,6 @@
 package middleware
 
-import "github.com/zap-proto/zip"
+import "zap-proto.io/zip"
 
 // hstsPolicy is the Strict-Transport-Security value: two years, subdomains
 // included. Matches the Stripe/Cloudflare/GitHub production posture.

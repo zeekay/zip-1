@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/fasthttp/websocket"
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/wsx"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/wsx"
 )
 
 // A MOUNTED PLUGIN'S WEBSOCKET REACHES THE CALLER.

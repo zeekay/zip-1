@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/corpus/info"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/corpus/info"
 )
 
 // The manifest lost nothing.

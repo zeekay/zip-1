@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // ── the child under test ────────────────────────────────────────────────────

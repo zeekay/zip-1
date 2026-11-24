@@ -2,7 +2,7 @@
 // calls, which is how one handler answers at two addresses.
 package twoaddr
 
-import "github.com/zap-proto/zip"
+import "zap-proto.io/zip"
 
 //go:generate zipdoc
 

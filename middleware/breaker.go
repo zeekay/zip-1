@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // BreakerState is the externally observable state of a circuit breaker.

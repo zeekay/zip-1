@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // actOut is the reply of the op the parity table drives. Package-scoped because

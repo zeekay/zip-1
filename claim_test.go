@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Two definitions cannot own one address. That rule used to live in a private

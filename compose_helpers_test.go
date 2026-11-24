@@ -1,6 +1,6 @@
 package zip_test
 
-import "github.com/zap-proto/zip"
+import "zap-proto.io/zip"
 
 // must unwraps a definition constructor's (*App, error) so it can be composed
 // inline: app.Use(must(zip.Load(...))).

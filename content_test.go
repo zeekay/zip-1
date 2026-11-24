@@ -21,7 +21,7 @@ import (
 
 	"github.com/fasthttp/websocket"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // An op that takes the request body itself — bytes, a form, a Parser — takes

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	zip "github.com/zap-proto/zip"
+	zip "zap-proto.io/zip"
 )
 
 // These tests pin the route-precedence CONTRACT zip inherits from the

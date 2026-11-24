@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The HOST side of the per-caller half: a plugin whose catalogue is INCOMPLETE by

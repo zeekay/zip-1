@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // TestIdle_ReclaimsRealMemory is the claim measured rather than asserted: what

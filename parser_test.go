@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // An input that decodes its own body — YAML or JSON, an RFC 7386 merge patch, a

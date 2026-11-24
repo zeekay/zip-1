@@ -15,7 +15,7 @@ import (
 
 	luxlog "github.com/luxfi/log"
 	"github.com/luxfi/zap"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Telemetry is asserted the way an operator reads it: through the log the app

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	zap "github.com/zap-proto/go"
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 type inner struct {

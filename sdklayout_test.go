@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // ---------------------------------------------------------------------------
@@ -238,7 +238,7 @@ func TestSDK_TheTwoCodecsWriteTheSameBytes(t *testing.T) {
 	}
 	write("go.mod", []byte("module sdkprobe\n\n"+directive+
 		"\n\nrequire (\n\tgithub.com/zap-proto/go "+zapv+
-		"\n\tgithub.com/zap-proto/zip v1.36.16\n)\n\nreplace github.com/zap-proto/zip => "+zipDir+"\n"))
+		"\n\tzap-proto.io/zip v1.36.16\n)\n\nreplace zap-proto.io/zip => "+zipDir+"\n"))
 	write("go.sum", sum)
 	write("p/client.go", sdk.Source)
 	write("svc/types.go", []byte(probeTypes))
@@ -355,7 +355,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 	"sdkprobe/p"
 	svc "sdkprobe/svc"
 )

@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	fiber "github.com/zap-proto/fiber/v3"
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // SpecFilter selects a subset of an OpenAPI document served from [SpecPath].

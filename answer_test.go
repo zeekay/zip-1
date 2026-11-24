@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The answers a typed op gives besides one JSON value: a relay's bytes, a

@@ -38,7 +38,7 @@ import (
 	"github.com/valyala/fasthttp"
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // zipTaxRoutes covers the routing shapes a wrapper tax should be constant

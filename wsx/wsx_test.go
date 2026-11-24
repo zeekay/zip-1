@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/wsx"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/wsx"
 )
 
 // A plain GET to a WebSocket address — a crawler, a probe, a tab opened on the

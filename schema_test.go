@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A type that contains itself — a tree, which is an ordinary shape for an API to

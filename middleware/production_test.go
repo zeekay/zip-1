@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // brandForHost is a test-local white-label resolver mirroring the shape of

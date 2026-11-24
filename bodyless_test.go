@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // dropIn is a DELETE's input: the URL addresses what is deleted and carries the

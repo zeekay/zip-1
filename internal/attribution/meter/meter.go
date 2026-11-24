@@ -5,7 +5,7 @@ package meter
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Paid wraps fn in a closure DECLARED HERE, so the handler's package and the

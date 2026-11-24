@@ -3,7 +3,7 @@ package tables
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // ItemIn describes an item input.

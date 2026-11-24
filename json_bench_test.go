@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // chatRequest is a representative request payload — same kind of shape

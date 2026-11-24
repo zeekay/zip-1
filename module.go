@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // Module is one loaded extension — the zip-side projection of the HIP-0105
@@ -38,7 +38,7 @@ type Module interface {
 // identical result types, and an equivalent method set is not enough.
 //
 // The in-tree JavaScript implementation is package
-// [github.com/zap-proto/zip/js] — goja to evaluate and esbuild to
+// [zap-proto.io/zip/js] — goja to evaluate and esbuild to
 // bundle. It is a SEPARATE import on purpose: that cost belongs to the
 // binaries that ask for JS, not to every consumer of zip.
 type Loader interface {

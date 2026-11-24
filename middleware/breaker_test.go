@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // TestBreaker_OpenAfterThreshold verifies the breaker opens after N

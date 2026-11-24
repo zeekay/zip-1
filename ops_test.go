@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The ops surface is a SECOND listener. HIP-0119 §1 wants /metrics off the

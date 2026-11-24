@@ -6,7 +6,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Health is what the probe answers.

@@ -18,7 +18,7 @@ import (
 
 	"github.com/fasthttp/websocket"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The new kinds leave every op that predates them where it was, and each kind

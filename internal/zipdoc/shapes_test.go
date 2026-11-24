@@ -6,7 +6,7 @@ import "testing"
 // the type reaches the op: through a generic, a type defined over another, an
 // embedded struct, or one of zip's kinds.
 func TestExtract_ShapesReachTheirProse(t *testing.T) {
-	const base = "github.com/zap-proto/zip/internal/zipdoc/testdata/"
+	const base = "zap-proto.io/zip/internal/zipdoc/testdata/"
 	for pkg, ops := range map[string]map[string]map[string]string{
 		"generic": {
 			"GET /v1/stores/:owner": {

@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/layout"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/layout"
 )
 
 // TestTheLayoutIsCheckedIn regenerates internal/layout/zap_gen.go and requires the

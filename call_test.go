@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 	"net"
 	"os"
 	"path/filepath"
@@ -16,7 +16,7 @@ import (
 	"github.com/valyala/fasthttp"
 	"github.com/zap-proto/http"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The app under test: a plugin with typed ops, exactly as a real one is

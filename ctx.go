@@ -10,7 +10,7 @@ import (
 
 	luxlog "github.com/luxfi/log"
 	"github.com/zap-proto/fiber/v3"
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // Ctx wraps fiber.Ctx and adds the Hanzo identity surface (Org/User/Email

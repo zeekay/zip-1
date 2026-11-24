@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 func alive(pid int) bool { return syscall.Kill(pid, 0) == nil }

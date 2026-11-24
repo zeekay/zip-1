@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // CppSDK is one generated C++20 client SDK: the header content, and any gaps.

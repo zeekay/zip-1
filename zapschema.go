@@ -41,7 +41,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // ZAPSchema renders the ZAP IDL that apps' typed ops describe, under pkg.

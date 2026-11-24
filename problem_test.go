@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // answered drives one request and returns what arrived: status, headers, and

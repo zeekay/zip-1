@@ -18,8 +18,8 @@ import (
 	"encoding/json"
 	"log"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // stubLoader is a zero-dependency zip.Loader that echoes the

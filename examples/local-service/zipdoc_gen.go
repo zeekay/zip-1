@@ -5,11 +5,11 @@ package main
 import (
 	"encoding/json"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 func init() {
-	zip.Describe("github.com/zap-proto/zip/examples/local-service POST /v1/notes", zip.Doc{
+	zip.Describe("zap-proto.io/zip/examples/local-service POST /v1/notes", zip.Doc{
 		Description: "Stores a note and returns it with its id.",
 		Fields: map[string]string{
 			"AddIn.text": "Text is the note body.",

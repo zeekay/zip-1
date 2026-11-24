@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 type cents int64

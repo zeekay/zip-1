@@ -44,7 +44,7 @@ func TestProseReachesAServiceInPackageMain(t *testing.T) {
 		}
 	}
 	write("go.mod", "module example.com/prose\n\n"+directive+
-		"\n\nrequire github.com/zap-proto/zip v1.36.47\n\nreplace github.com/zap-proto/zip => "+zipDir+"\n")
+		"\n\nrequire zap-proto.io/zip v1.36.47\n\nreplace zap-proto.io/zip => "+zipDir+"\n")
 	write("go.sum", string(sum))
 	write("main.go", proseMain)
 
@@ -61,7 +61,7 @@ func TestProseReachesAServiceInPackageMain(t *testing.T) {
 			t.Fatalf("go %s: %v\n%s", strings.Join(args, " "), err, out)
 		}
 	}
-	run("run", "github.com/zap-proto/zip/cmd/zipdoc")
+	run("run", "zap-proto.io/zip/cmd/zipdoc")
 	run("run", ".", "openapi", "openapi.json")
 
 	raw, err := os.ReadFile(filepath.Join(dir, "openapi.json"))
@@ -87,7 +87,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Greeting is what Hello answers.

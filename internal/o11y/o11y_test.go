@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/luxfi/zap"
-	"github.com/zap-proto/zip/internal/o11y"
+	"zap-proto.io/zip/internal/o11y"
 )
 
 // What this package sends is proven against the collector's OWN decoder, in

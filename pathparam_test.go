@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // memberIn is a member-route input: identity in the path, payload in the body.

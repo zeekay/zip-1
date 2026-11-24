@@ -1,4 +1,4 @@
-module github.com/zap-proto/zip
+module zap-proto.io/zip
 
 go 1.27.1
 

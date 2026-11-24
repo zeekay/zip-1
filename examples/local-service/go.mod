@@ -1,10 +1,10 @@
-module github.com/zap-proto/zip/examples/local-service
+module zap-proto.io/zip/examples/local-service
 
 go 1.27.1
 
 require (
 	github.com/hanzoai/sqlite v0.5.10
-	github.com/zap-proto/zip v1.36.47
+	zap-proto.io/zip v1.36.47
 )
 
 require (
@@ -58,6 +58,6 @@ require (
 
 // The example runs against this checkout, so a change to zip and the example
 // that uses it are tested together. A copy outside the repository drops this line.
-replace github.com/zap-proto/zip => ../..
+replace zap-proto.io/zip => ../..
 
-tool github.com/zap-proto/zip/cmd/zipdoc
+tool zap-proto.io/zip/cmd/zipdoc

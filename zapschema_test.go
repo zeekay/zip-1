@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // ---- the types the cases below are built from ------------------------------

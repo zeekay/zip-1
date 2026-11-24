@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/attribution/buckets"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/attribution/buckets"
 )
 
 // TestPkg_IsTheRegisteringPackage pins the question [zip.Op].Pkg answers, for

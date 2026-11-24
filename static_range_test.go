@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // These tests pin zip.Static's byte-range answers (RFC 9110 §14). The property

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // An op whose request body is bytes — an upload, a statement, a signed webhook

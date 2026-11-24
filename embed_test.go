@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // patch is a body type shared by two routes, embedded rather than repeated. It is

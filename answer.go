@@ -19,8 +19,8 @@ import (
 	"github.com/valyala/fasthttp"
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
-	"github.com/zap-proto/zip/internal/ws"
+	"zap-proto.io/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/ws"
 )
 
 // The answers a typed op may give besides one JSON value. Each is the Out of an

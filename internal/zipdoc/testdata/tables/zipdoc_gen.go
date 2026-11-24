@@ -5,11 +5,11 @@ package tables
 import (
 	"encoding/json"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 func init() {
-	zip.Describe("github.com/zap-proto/zip/internal/zipdoc/testdata/tables POST /v1/items", zip.Doc{
+	zip.Describe("zap-proto.io/zip/internal/zipdoc/testdata/tables POST /v1/items", zip.Doc{
 		Description: "Creates a new catalog item.",
 		Fields: map[string]string{
 			"ItemIn.name":  "Name of the item.",
@@ -20,7 +20,7 @@ func init() {
 		Example:  json.RawMessage(`{"name":"Widget","price":999}`),
 		Response: json.RawMessage(`{"id":"itm_1","ok":true}`),
 	})
-	zip.Describe("github.com/zap-proto/zip/internal/zipdoc/testdata/tables POST /v1/legacy/items", zip.Doc{
+	zip.Describe("zap-proto.io/zip/internal/zipdoc/testdata/tables POST /v1/legacy/items", zip.Doc{
 		Description: "Creates a new catalog item via legacy registrar.",
 		Fields: map[string]string{
 			"ItemIn.name":  "Name of the item.",

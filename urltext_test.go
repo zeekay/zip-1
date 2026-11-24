@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // hash is the shape of every id in the fleet: an array, written as text.

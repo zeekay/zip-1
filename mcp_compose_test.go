@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // buildPluginBin compiles internal/testplugin to a FILE and returns the path,

@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Prose written once reaches every field it describes: a promoted field carries
@@ -39,8 +39,8 @@ func TestShapes_ProseReachesPromotedAndGenericFields(t *testing.T) {
 		Fields: map[string]string{
 			"Record.id":      "ID addresses the record.",
 			"purchase.total": "Total is in cents.",
-			"envelope[github.com/zap-proto/zip_test.purchase].status": "Status is ok or error.",
-			"envelope[github.com/zap-proto/zip_test.purchase].data":   "Data is the purchase.",
+			"envelope[zap-proto.io/zip_test.purchase].status": "Status is ok or error.",
+			"envelope[zap-proto.io/zip_test.purchase].data":   "Data is the purchase.",
 			"reportIn.id": "ID names the purchase.",
 		},
 	})

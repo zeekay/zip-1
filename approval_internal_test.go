@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip/internal/jsontag"
+	"zap-proto.io/zip/internal/jsontag"
 )
 
 // The held answer's prose is the comments on Approval's fields, stated once

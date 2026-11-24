@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // TestTheCodecKeepsTheWire is the whole reason the offsets are read from one

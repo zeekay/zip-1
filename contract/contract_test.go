@@ -14,7 +14,7 @@ import (
 	"github.com/hanzoai/o11y/pkg/zaplogreceiver"
 	"github.com/hanzoai/o11y/pkg/zapreceiver"
 	luxlog "github.com/luxfi/log"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The collector this is proven against is the version cloud runs. Moving the

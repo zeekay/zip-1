@@ -20,8 +20,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // legacyHandler stands in for an existing chi.Router. Same shape

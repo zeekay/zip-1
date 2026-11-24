@@ -17,8 +17,8 @@ import (
 	"context"
 	"log"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // Greeting is what GET /hello answers.

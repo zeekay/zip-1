@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Recover catches handler panics and turns them into a 500. Always include this

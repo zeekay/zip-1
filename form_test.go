@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A form post — an OAuth token request, an upload with its fields — binds

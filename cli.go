@@ -22,8 +22,8 @@ import (
 	"github.com/fasthttp/websocket"
 	"github.com/valyala/fasthttp"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
-	"github.com/zap-proto/zip/internal/ws"
+	"zap-proto.io/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/ws"
 )
 
 // CLI — the FOURTH projection. The same typed-op registry (a.registry) that produces

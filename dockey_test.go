@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 type heightOut struct {
@@ -47,7 +47,7 @@ func descriptionOf(t *testing.T, app *zip.App, path string) string {
 // TestProseIsFiledUnderItsPackage: two apps registering the same address each
 // publish their OWN sentence, because the key names who declared it.
 func TestProseIsFiledUnderItsPackage(t *testing.T) {
-	const here = "github.com/zap-proto/zip_test"
+	const here = "zap-proto.io/zip_test"
 	zip.Describe(zip.DocKey(here, "GET", "/height"), zip.Doc{Description: "The height this package means."})
 	zip.Describe(zip.DocKey("some/other/chain", "GET", "/height"), zip.Doc{Description: "A different chain's height."})
 
@@ -76,7 +76,7 @@ func TestAnUnqualifiedKeyIsStillRead(t *testing.T) {
 		t.Errorf("got %q, want the unqualified entry", got)
 	}
 
-	zip.Describe(zip.DocKey("github.com/zap-proto/zip_test", "GET", "/legacy"), zip.Doc{Description: "Filed under its package."})
+	zip.Describe(zip.DocKey("zap-proto.io/zip_test", "GET", "/legacy"), zip.Doc{Description: "Filed under its package."})
 	b := zip.New(zip.Config{AppName: "legacy2", DisableStartupMessage: true})
 	b.Get("/legacy", aHeight)
 	if got := descriptionOf(t, b, "/legacy"); got != "Filed under its package." {

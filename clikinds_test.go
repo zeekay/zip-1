@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Every kind of request and answer is a command. Bytes are named with @file or

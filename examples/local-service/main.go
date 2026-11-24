@@ -19,7 +19,7 @@ import (
 	"os"
 
 	"github.com/hanzoai/sqlite"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Note is one stored note.

@@ -12,7 +12,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Invoice is one invoice.

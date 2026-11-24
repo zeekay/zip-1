@@ -1,6 +1,6 @@
 package js
 
-import "github.com/zap-proto/zip/internal/jsonenc"
+import "zap-proto.io/zip/internal/jsonenc"
 
 // jsonMarshal / jsonUnmarshal route through zip's jsonenc package so the
 // embedded-JS bridge uses the same JSON impl as the edge — one wire format,

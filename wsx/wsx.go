@@ -17,8 +17,8 @@ import (
 	"github.com/fasthttp/websocket"
 	"github.com/valyala/fasthttp"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/ws"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/ws"
 )
 
 // Conn is the WebSocket connection passed to wsx handlers.

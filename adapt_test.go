@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // TestAdaptNetHTTP_HandlerFunc pins the ONE way to adapt a bare

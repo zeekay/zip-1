@@ -5,13 +5,13 @@ package buckets
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/internal/attribution/meter"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/internal/attribution/meter"
 )
 
 // Path is the import path of this package, which is the answer every op
 // registered here must give.
-const Path = "github.com/zap-proto/zip/internal/attribution/buckets"
+const Path = "zap-proto.io/zip/internal/attribution/buckets"
 
 // In asks for a bucket.
 type In struct {

@@ -12,7 +12,7 @@ import (
 	"github.com/valyala/fasthttp"
 	zaphttp "github.com/zap-proto/http"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A string read off a request is the handler's to keep.

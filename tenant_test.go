@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The naive rule — "the org is non-empty" — admits exactly the forge this

@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	zap "github.com/zap-proto/go"
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // A type that states its own wire form is never reflected over, and this file

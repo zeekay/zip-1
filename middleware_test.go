@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // These tests pin the composable Middleware surface (Middleware/Chain/With),

@@ -7,10 +7,10 @@ package info
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
-//go:generate go run github.com/zap-proto/zip/cmd/zipdoc
+//go:generate go run zap-proto.io/zip/cmd/zipdoc
 
 // Info answers questions about one node. It holds the answers rather than
 // computing them, because this service exists to be projected, not to run a

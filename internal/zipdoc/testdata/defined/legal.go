@@ -5,9 +5,9 @@ package defined
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	"github.com/zap-proto/zip/internal/zipdoc/testdata/defined/court"
+	"zap-proto.io/zip/internal/zipdoc/testdata/defined/court"
 )
 
 // Filing is one filing.

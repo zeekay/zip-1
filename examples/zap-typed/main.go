@@ -13,7 +13,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // ValidateRequest is the input type. zip derives an OpenAPI schema

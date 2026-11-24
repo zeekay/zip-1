@@ -19,9 +19,9 @@ package main
 import (
 	"log"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
-	"github.com/zap-proto/zip/wsx"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
+	"zap-proto.io/zip/wsx"
 )
 
 func main() {

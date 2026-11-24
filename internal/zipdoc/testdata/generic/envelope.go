@@ -5,7 +5,7 @@ package generic
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Envelope is the answer every op here wraps its data in.

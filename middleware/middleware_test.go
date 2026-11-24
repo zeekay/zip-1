@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // ACCESS-CONTROL-ALLOW-ORIGIN NAMES EXACTLY ONE ORIGIN. An allowlist is checked

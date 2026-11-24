@@ -47,7 +47,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // SDK is one generated Go package: the source, and the ops that are not in it.
@@ -558,7 +558,7 @@ func (g *render) render(a *App) []byte {
 	if len(g.wire) > 0 {
 		b.WriteString("\tzap \"github.com/zap-proto/go\"\n")
 	}
-	b.WriteString("\t\"github.com/zap-proto/zip\"\n)\n\n")
+	b.WriteString("\t\"zap-proto.io/zip\"\n)\n\n")
 
 	// A type's codec is written beside the struct it states, not in a second
 	// half of the file: the offsets and the fields they belong to are one thing

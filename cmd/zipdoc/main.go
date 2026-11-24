@@ -42,7 +42,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/zipdoc"
+	"zap-proto.io/zip/internal/zipdoc"
 )
 
 func main() {

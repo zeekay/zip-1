@@ -24,7 +24,7 @@ package zip_test
 import (
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Benchmark_PluginHop compares a linked-in route against the same route served

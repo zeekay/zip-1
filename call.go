@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/zap-proto/zip/internal/sock"
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/sock"
+	"zap-proto.io/zip/internal/zapenc"
 
 	"github.com/valyala/fasthttp"
 	"github.com/zap-proto/fiber/v3"

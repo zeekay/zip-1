@@ -6,7 +6,7 @@ package kinds
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Chunk is one event of a completion.

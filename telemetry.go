@@ -14,7 +14,7 @@ import (
 	luxlog "github.com/luxfi/log"
 	"github.com/luxfi/metric"
 	fiber "github.com/zap-proto/fiber/v3"
-	"github.com/zap-proto/zip/internal/o11y"
+	"zap-proto.io/zip/internal/o11y"
 )
 
 // Telemetry is a property of running, not a feature an app switches on.

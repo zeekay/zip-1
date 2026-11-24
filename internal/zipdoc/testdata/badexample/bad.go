@@ -6,7 +6,7 @@ package badexample
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // In is the request.

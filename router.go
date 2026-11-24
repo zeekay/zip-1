@@ -1,7 +1,7 @@
 package zip
 
 import (
-	"github.com/zap-proto/zip/internal/addr"
+	"zap-proto.io/zip/internal/addr"
 
 	"github.com/zap-proto/fiber/v3"
 )

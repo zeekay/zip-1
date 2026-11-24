@@ -11,7 +11,7 @@ import (
 	luxlog "github.com/luxfi/log"
 	"github.com/valyala/fasthttp"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // TestBasicRouting hits the hello-world path through fiber.Test to

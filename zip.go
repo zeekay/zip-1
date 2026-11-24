@@ -39,7 +39,7 @@ import (
 	"github.com/zap-proto/fiber/v3"
 	zapmcp "github.com/zap-proto/mcp"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // JSONVariant names the JSON implementation on the edge and the semantics it
@@ -66,7 +66,7 @@ type Config struct {
 	// must return map[string][Module] exactly, so a backend with its own
 	// Module type (e.g. hanzoai/base/plugins/extruntime) needs a thin adapter,
 	// not a direct assignment. For JavaScript, import
-	// [github.com/zap-proto/zip/js] — a separate import so its goja +
+	// [zap-proto.io/zip/js] — a separate import so its goja +
 	// esbuild cost lands only on binaries that evaluate JS.
 	Loader Loader
 

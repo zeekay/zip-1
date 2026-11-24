@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // relayOut carries another runtime's answer through verbatim. What comes back is

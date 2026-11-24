@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // buildPlugin compiles internal/testplugin with version stamped in, and returns

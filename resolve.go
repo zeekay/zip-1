@@ -62,7 +62,7 @@ import (
 	luxlog "github.com/luxfi/log"
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // GraphPath is where the graph projection lives: GET returns the schema, POST

@@ -6,7 +6,7 @@
 //
 //	import (
 //	    "github.com/beego/beego/v2/server/web"
-//	    "github.com/zap-proto/zip"
+//	    "zap-proto.io/zip"
 //	)
 //
 //	beeApp := web.NewHttpSever()  // your existing beego app
@@ -27,7 +27,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 type beegoStub struct{}

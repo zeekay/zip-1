@@ -4,7 +4,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A lazy plugin has exactly ONE trigger today: a request reaching one of its

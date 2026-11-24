@@ -1,14 +1,14 @@
 // A module of its own so that requiring the collector costs zip's consumers
 // nothing, and so that two modules which require each other can still be built.
 // See doc.go.
-module github.com/zap-proto/zip/contract
+module zap-proto.io/zip/contract
 
 go 1.27.1
 
 require (
 	github.com/hanzoai/o11y v1.5.58
 	github.com/luxfi/log v1.6.0
-	github.com/zap-proto/zip v1.24.3
+	zap-proto.io/zip v1.24.3
 )
 
 require (
@@ -62,4 +62,4 @@ require (
 
 // The zip under test is the working tree, never a published tag: a proof of what
 // this repository exports has to read what this repository does.
-replace github.com/zap-proto/zip => ../
+replace zap-proto.io/zip => ../

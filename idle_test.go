@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // TestIdle_EvictsAndComesBack is the whole contract in one pass: a lazy plugin

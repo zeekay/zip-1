@@ -7,7 +7,7 @@ package fixture
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 //go:generate zipdoc

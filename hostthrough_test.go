@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // THE HOST A CHILD SEES IS THE HOST THE CALLER ASKED FOR — through a REAL

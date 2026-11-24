@@ -3,7 +3,7 @@ package zapenc_test
 import (
 	"testing"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // A decoded value owns its strings. The transport hands Unmarshal a pooled frame

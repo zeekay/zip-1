@@ -11,7 +11,7 @@ import (
 	"github.com/zap-proto/fiber/v3"
 	zapmcp "github.com/zap-proto/mcp"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // MCP — the THIRD projection. The same typed-op registry (a.registry) that produces

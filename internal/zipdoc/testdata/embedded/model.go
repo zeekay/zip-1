@@ -5,7 +5,7 @@ package embedded
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Model is what every record carries.

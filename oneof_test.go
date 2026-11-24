@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A union is one of several shapes. zip.Or is the stock one; a type with a

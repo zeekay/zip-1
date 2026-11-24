@@ -5,9 +5,9 @@ package crosspkg
 import (
 	"context"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 
-	"github.com/zap-proto/zip/internal/zipdoc/testdata/plane"
+	"zap-proto.io/zip/internal/zipdoc/testdata/plane"
 )
 
 //go:generate zipdoc

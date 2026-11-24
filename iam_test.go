@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 func signRS256(t *testing.T, priv *rsa.PrivateKey, kid string, claims map[string]any) string {

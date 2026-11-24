@@ -3,7 +3,7 @@ package zip
 import (
 	"reflect"
 
-	"github.com/zap-proto/zip/internal/zapenc"
+	"zap-proto.io/zip/internal/zapenc"
 )
 
 // Wire is implemented by a type that states its own ZAP wire form instead of

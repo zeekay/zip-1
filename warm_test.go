@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // The ceiling is enforced where a plugin STARTS, so most of these tests never

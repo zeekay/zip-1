@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // newService is the service over a fresh SQLite file.

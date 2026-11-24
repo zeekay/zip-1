@@ -18,8 +18,8 @@ import (
 	"context"
 	"log"
 
-	"github.com/zap-proto/zip"
-	"github.com/zap-proto/zip/middleware"
+	"zap-proto.io/zip"
+	"zap-proto.io/zip/middleware"
 )
 
 // Deps is the typed dependency bag a unified Hanzo binary builds once

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // A GROUP CANNOT REACH ABOVE ITSELF, and this file is the compile-and-reflect

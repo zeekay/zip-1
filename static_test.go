@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // These tests pin zip.Static: it serves files from any fs.FS (embed.FS AND

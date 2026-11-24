@@ -11,8 +11,8 @@ import (
 
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
-	"github.com/zap-proto/zip/internal/jsontag"
+	"zap-proto.io/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsontag"
 )
 
 // SpecPath and DocsPath are where an app serves its own OpenAPI document and

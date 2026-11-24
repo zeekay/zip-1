@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // ---------------------------------------------------------------------------
@@ -118,7 +118,7 @@ func TestSDK_CallsTheLiveServiceOverZAP(t *testing.T) {
 		}
 	}
 	write("go.mod", []byte("module sdkprobe\n\n"+directive+
-		"\n\nrequire github.com/zap-proto/zip v1.36.16\n\nreplace github.com/zap-proto/zip => "+zipDir+"\n"))
+		"\n\nrequire zap-proto.io/zip v1.36.16\n\nreplace zap-proto.io/zip => "+zipDir+"\n"))
 	write("go.sum", sum)
 	write("platform/client.go", sdk.Source)
 	write("main.go", []byte(sdkProbeMain))
@@ -151,7 +151,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 	"sdkprobe/platform"
 )
 

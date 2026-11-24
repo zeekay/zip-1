@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // version is set with -ldflags "-X main.version=…" so two builds of identical

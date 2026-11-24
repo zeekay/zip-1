@@ -1,21 +1,21 @@
 # zip
 
-[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/zap-proto/zip&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/zap-proto/zip&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=github.com/zap-proto/zip&ref=main&action=deploy)
+[![Open in Hanzo](https://hanzo.app/badges/open-in-hanzo.svg)](https://hanzo.app/dev/open?repo=zap-proto.io/zip&ref=main&action=open) [![Edit with Hanzo](https://hanzo.app/badges/edit-with-hanzo.svg)](https://hanzo.app/dev/open?repo=zap-proto.io/zip&ref=main&action=edit) [![Deploy with Hanzo](https://hanzo.app/badges/deploy-with-hanzo.svg)](https://hanzo.app/dev/open?repo=zap-proto.io/zip&ref=main&action=deploy)
 
 zip is a Go web framework on fasthttp. You write an operation once, as a function with a typed input and output, and zip serves it as a REST route, an OpenAPI operation, an MCP tool, a CLI command and a call other services make over ZAP.
 
 ## Install
 
 ```sh
-go get github.com/zap-proto/zip@latest
-go list -m github.com/zap-proto/zip
+go get zap-proto.io/zip@latest
+go list -m zap-proto.io/zip
 ```
 
 ```
-github.com/zap-proto/zip v1.36.48
+zap-proto.io/zip v1.36.48
 ```
 
-zip needs Go 1.26.8 or newer. `go list -m -versions github.com/zap-proto/zip` lists every release. A copy taken from an old module cache may be many releases behind; see [Upgrading](#upgrading).
+zip needs Go 1.26.8 or newer. `go list -m -versions zap-proto.io/zip` lists every release. A copy taken from an old module cache may be many releases behind; see [Upgrading](#upgrading).
 
 ## A service in one file
 
@@ -43,7 +43,7 @@ import (
 	"os"
 
 	"github.com/hanzoai/sqlite"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/zip"
 )
 
 // Note is one stored note.
@@ -226,7 +226,7 @@ Everything below starts from the one declaration `app.Post("/v1/notes", s.Add)`.
 `cmd/zipdoc` copies doc comments into the OpenAPI document, the MCP tool list and the CLI help:
 
 ```sh
-go get -tool github.com/zap-proto/zip/cmd/zipdoc
+go get -tool zap-proto.io/zip/cmd/zipdoc
 ```
 
 Put `//go:generate go tool zipdoc` in the package that registers the operations and run `go generate`. It writes `zipdoc_gen.go`: the handler's comment becomes the description, its `Example:` and `Response:` lines become examples, and field comments become schema descriptions. In CI, run `go tool zipdoc -check` in that package's directory. It fails when `zipdoc_gen.go` no longer matches the source.
@@ -335,7 +335,7 @@ This body is ZAP, laid out in the order of the struct's fields. **Add fields onl
 |---|---|
 | Go | `app.SDK("notes")` returns a `*zip.SDK`. `Source` is a package whose `Client` (`notes.Dial(addr)`, then `client.PostNotes(ctx, in)`) uses `zip.Call`; `Gaps` lists operations it could not express. |
 | Rust, C++ | `app.RustSDK(crate)`, `app.CppSDK(namespace)`. |
-| From a schema | `cmd/zipgen` reads a `.zap` schema, not Go code. `zip.ZAPSchema("notes", app).String()` writes one; then `go run github.com/zap-proto/zip/cmd/zipgen sdk -schema notes.zap -lang go -pkg notes -o client.go`. `-lang` also takes `rust` and `cpp`, and the other subcommands are `mcp`, `cli`, `docs` and `zap`. |
+| From a schema | `cmd/zipgen` reads a `.zap` schema, not Go code. `zip.ZAPSchema("notes", app).String()` writes one; then `go run zap-proto.io/zip/cmd/zipgen sdk -schema notes.zap -lang go -pkg notes -o client.go`. `-lang` also takes `rust` and `cpp`, and the other subcommands are `mcp`, `cli`, `docs` and `zap`. |
 | Other languages | Generate from `/.well-known/openapi.json`. |
 
 ### Errors

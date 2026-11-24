@@ -13,7 +13,7 @@ import (
 
 	"github.com/zap-proto/fiber/v3"
 
-	"github.com/zap-proto/zip/internal/jsonenc"
+	"zap-proto.io/zip/internal/jsonenc"
 )
 
 // TypedHandler is the generic handler signature: takes an *In, returns
@@ -624,7 +624,7 @@ func registrarPkg() string {
 }
 
 // zipPkg is this package, whose frames sit between a registration and its caller.
-const zipPkg = "github.com/zap-proto/zip"
+const zipPkg = "zap-proto.io/zip"
 
 // packageOf reads the package out of a runtime function name. program is the
 // import path that "main" stands for.
