@@ -457,11 +457,13 @@ func (a *App) installDiscoveryRoutes(occ []occurrence, idx *discoverIndex) {
 	if idx == nil {
 		return
 	}
-	// Collect every concrete path that ALREADY has any route (GET, POST, ALL, etc.)
-	// and every wildcard prefix (e.g. "/v1/*") so we NEVER shadow a handler OR turn
-	// an existing route's wrong-verb 405 into a 200 index.
+	// Collect every concrete path that ALREADY has any route (GET, POST, ALL, etc.),
+	// every wildcard prefix (e.g. "/v1/*"), and every parameterized template
+	// (e.g. "/v1/provider/:id") so we NEVER shadow a handler OR turn an existing
+	// route's wrong-verb 405 or auth-gated :param handler into a 200 index.
 	occupied := map[string]bool{}
 	var wildcards []string
+	var paramPatterns [][]string
 	for _, o := range occ {
 		r, ok := o.route()
 		if !ok {
@@ -479,6 +481,9 @@ func (a *App) installDiscoveryRoutes(occ []occurrence, idx *discoverIndex) {
 			wildcards = append(wildcards, wc)
 			continue
 		}
+		if strings.ContainsAny(abs, ":{") {
+			paramPatterns = append(paramPatterns, strings.Split(strings.Trim(abs, "/"), "/"))
+		}
 		occupied[abs] = true
 	}
 
@@ -491,11 +496,24 @@ func (a *App) installDiscoveryRoutes(occ []occurrence, idx *discoverIndex) {
 		return false
 	}
 
+	coveredByParam := func(p string) bool {
+		if len(paramPatterns) == 0 {
+			return false
+		}
+		segs := strings.Split(strings.Trim(p, "/"), "/")
+		for _, pat := range paramPatterns {
+			if matchParamPattern(pat, segs) {
+				return true
+			}
+		}
+		return false
+	}
+
 	// Only mount subtree indexes on prefixes that have strictly descendant ops
 	// (not bare "/v1" unless explicitly requested, wait: mount on "/v1/<seg>" and
 	// deeper static prefixes with descendants, and on "/<seg>" for non-/v1 APIs).
 	for _, pref := range idx.prefixes {
-		if occupied[pref] || coveredByWildcard(pref) {
+		if occupied[pref] || coveredByWildcard(pref) || coveredByParam(pref) {
 			continue
 		}
 		if pref == "/"+defaultVersion {
@@ -524,4 +542,25 @@ func (a *App) installDiscoveryRoutes(occ []occurrence, idx *discoverIndex) {
 			return fc.Send(payload)
 		})
 	}
+}
+
+// matchParamPattern reports whether a parameterized route template (such as
+// ["v1", "provider", ":id"]) matches a concrete static path's segments.
+func matchParamPattern(pat, segs []string) bool {
+	if len(pat) == len(segs) {
+		for i, ps := range pat {
+			if strings.HasPrefix(ps, ":") || (strings.HasPrefix(ps, "{") && strings.HasSuffix(ps, "}")) {
+				continue
+			}
+			if ps != segs[i] {
+				return false
+			}
+		}
+		return true
+	}
+	// Handle trailing optional parameter (e.g. "/v1/items/:id?").
+	if len(pat) == len(segs)+1 && strings.HasPrefix(pat[len(pat)-1], ":") && strings.HasSuffix(pat[len(pat)-1], "?") {
+		return matchParamPattern(pat[:len(segs)], segs)
+	}
+	return false
 }

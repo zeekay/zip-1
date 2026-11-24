@@ -194,3 +194,23 @@ func TestAutoSubtreeIndexAndActionable404And405(t *testing.T) {
 		t.Errorf("expected operations hint in 405 body: %s", raw)
 	}
 }
+
+func TestAutoSubtreeIndexNeverShadowsParameterizedRoute(t *testing.T) {
+	type idIn struct {
+		ID string `param:"id"`
+	}
+	app := zip.New(zip.Config{AppName: "param-shadow", DisableStartupMessage: true})
+	app.Get("/v1/provider/:id", func(_ context.Context, in *idIn) (*chatOut, error) {
+		return &chatOut{Reply: "provider:" + in.ID}, nil
+	})
+	app.Post("/v1/provider/slack/join", func(_ context.Context, _ *chatIn) (*chatOut, error) {
+		return &chatOut{Reply: "joined"}, nil
+	})
+
+	// GET /v1/provider/slack MUST reach GET /v1/provider/:id rather than being
+	// shadowed by an unauthenticated static subtree index at /v1/provider/slack.
+	res, body := answered(t, app, "GET", "/v1/provider/slack")
+	if res.StatusCode != 200 || body["reply"] != "provider:slack" {
+		t.Fatalf("GET /v1/provider/slack shadowed :id handler: status=%d body=%v", res.StatusCode, body)
+	}
+}
