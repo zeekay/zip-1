@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
-	zaphttp "github.com/zap-proto/http"
+	zaphttp "zap-proto.io/http"
 )
 
 // A hold is released on every way a request can end, and the ceiling admits

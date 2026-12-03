@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
-	zaphttp "github.com/zap-proto/http"
+	zaphttp "zap-proto.io/http"
 
 	"zap-proto.io/zip"
 )

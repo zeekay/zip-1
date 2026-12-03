@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/valyala/fasthttp"
-	fiber "github.com/zap-proto/fiber/v3"
+	fiber "zap-proto.io/fiber/v3"
 )
 
 // A program is not mutable. It is VERSIONED.

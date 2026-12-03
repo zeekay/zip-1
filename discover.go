@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	fiber "github.com/zap-proto/fiber/v3"
+	fiber "zap-proto.io/fiber/v3"
 	"zap-proto.io/zip/internal/jsonenc"
 )
 

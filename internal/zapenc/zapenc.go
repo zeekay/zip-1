@@ -70,7 +70,7 @@ import (
 	"strings"
 	"sync"
 
-	zap "github.com/zap-proto/go"
+	zap "zap-proto.io/go"
 )
 
 // wire is [zip.Wire] restated where it is consumed, so this package depends on

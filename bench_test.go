@@ -36,7 +36,7 @@ import (
 
 	luxlog "github.com/luxfi/log"
 	"github.com/valyala/fasthttp"
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 
 	"zap-proto.io/zip"
 )

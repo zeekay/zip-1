@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/valyala/fasthttp"
-	"github.com/zap-proto/http"
+	"zap-proto.io/http"
 )
 
 // Transport is decomplected: ONE fiber handler, served on any number of

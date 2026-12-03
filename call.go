@@ -9,7 +9,7 @@ import (
 	"zap-proto.io/zip/internal/zapenc"
 
 	"github.com/valyala/fasthttp"
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // The op-call plane — the projection that lets services compose WITHOUT

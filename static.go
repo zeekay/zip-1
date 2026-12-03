@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // StaticOption configures Static. Zero options serve fsys as-is.

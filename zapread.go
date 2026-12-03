@@ -11,7 +11,7 @@ package zip
 //
 // # The parse is not here
 //
-// [github.com/zap-proto/go/idl] reads the text. It is the same package cmd/zapgen
+// [zap-proto.io/go/idl] reads the text. It is the same package cmd/zapgen
 // reads it with, which is the point: a second parser would be a second grammar,
 // and the two would agree until they did not. What this file decides is only
 // what the AST does not say — which Go type each declared type is, and where an
@@ -48,8 +48,8 @@ import (
 	"reflect"
 	"strings"
 
-	fiber "github.com/zap-proto/fiber/v3"
-	"github.com/zap-proto/go/idl"
+	fiber "zap-proto.io/fiber/v3"
+	"zap-proto.io/go/idl"
 )
 
 // ReadZAP is the apps a .zap schema declares: one per interface, each carrying

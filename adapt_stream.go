@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/zap-proto/fiber/v3/middleware/adaptor"
+	"zap-proto.io/fiber/v3/middleware/adaptor"
 )
 
 // A MOUNTED HANDLER STREAMS.

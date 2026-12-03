@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	fiber "github.com/zap-proto/fiber/v3"
+	fiber "zap-proto.io/fiber/v3"
 )
 
 // Default Hanzo IAM endpoints (verified against https://hanzo.id/.well-known/openid-configuration).

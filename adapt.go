@@ -9,7 +9,7 @@ package zip
 import (
 	"net/http"
 
-	"github.com/zap-proto/fiber/v3/middleware/adaptor"
+	"zap-proto.io/fiber/v3/middleware/adaptor"
 )
 
 // AdaptNetHTTP wraps an http.Handler so it can be served on a zip router as an

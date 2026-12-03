@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	zapmcp "github.com/zap-proto/mcp"
+	zapmcp "zap-proto.io/mcp"
 )
 
 // [MCPConfig.Source] and [MCPConfig.Addr] are each complete on their own and did

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	zapmcp "github.com/zap-proto/mcp"
+	zapmcp "zap-proto.io/mcp"
 )
 
 // 2026-07-28 removed the mandatory handshake, so a client may inspect a server

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // TestJSHandler_EndToEnd: an Express-shaped handler defined as a global

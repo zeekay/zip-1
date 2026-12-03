@@ -63,7 +63,7 @@ func ProjectZAP(pkg string, ms ...Manifest) *Schema {
 
 // namer carries one file's naming state while the manifests are walked.
 // It was `idl`, which is also the package zapread.go reads schemas with
-// (github.com/zap-proto/go/idl): one identifier, two meanings, one package, and
+// (zap-proto.io/go/idl): one identifier, two meanings, one package, and
 // the package name is the half that cannot move.
 type namer struct {
 	schema  *Schema

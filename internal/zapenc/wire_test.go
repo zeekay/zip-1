@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	zap "github.com/zap-proto/go"
+	zap "zap-proto.io/go"
 	"zap-proto.io/zip/internal/zapenc"
 )
 

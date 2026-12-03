@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"net/url"
 
-	fiber "github.com/zap-proto/fiber/v3"
+	fiber "zap-proto.io/fiber/v3"
 )
 
 // A REFUSAL IS WRITTEN IN THE VOCABULARY ITS ADDRESS SPEAKS.

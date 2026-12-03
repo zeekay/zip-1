@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	"github.com/valyala/fasthttp"
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // Who is calling — two different questions, answered by two different

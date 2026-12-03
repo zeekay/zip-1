@@ -3,7 +3,7 @@ package zip
 import (
 	"zap-proto.io/zip/internal/addr"
 
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // opScope is where an op declared on a group lands: the App whose registry

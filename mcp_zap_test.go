@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	zapmcp "github.com/zap-proto/mcp"
+	zapmcp "zap-proto.io/mcp"
 )
 
 // The point of the whole inversion, stated as a test: an agent reaches this

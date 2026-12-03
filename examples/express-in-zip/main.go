@@ -24,7 +24,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 
 	"zap-proto.io/zip"
 	"zap-proto.io/zip/js"

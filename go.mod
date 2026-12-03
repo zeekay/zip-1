@@ -29,13 +29,12 @@ require (
 	github.com/luxfi/metric v1.10.0
 	github.com/luxfi/zap v1.2.7
 	github.com/valyala/fasthttp v1.70.0
-	github.com/zap-proto/fiber/v3 v3.2.1
-	github.com/zap-proto/go v1.8.3
-	github.com/zap-proto/http v0.3.12
-	github.com/zap-proto/mcp v1.0.5
 	golang.org/x/sys v0.47.0
 	golang.org/x/tools v0.47.0
+	zap-proto.io/fiber/v3 v3.4.2
 	zap-proto.io/go v1.9.5
+	zap-proto.io/http v0.3.13
+	zap-proto.io/mcp v1.0.7
 )
 
 require (

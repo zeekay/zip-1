@@ -232,12 +232,12 @@ func TestSDK_TheTwoCodecsWriteTheSameBytes(t *testing.T) {
 		if strings.HasPrefix(line, "go ") {
 			directive = line
 		}
-		if f := strings.Fields(line); len(f) == 2 && f[0] == "github.com/zap-proto/go" {
+		if f := strings.Fields(line); len(f) == 2 && f[0] == "zap-proto.io/go" {
 			zapv = f[1]
 		}
 	}
 	write("go.mod", []byte("module sdkprobe\n\n"+directive+
-		"\n\nrequire (\n\tgithub.com/zap-proto/go "+zapv+
+		"\n\nrequire (\n\tzap-proto.io/go "+zapv+
 		"\n\tzap-proto.io/zip v1.36.16\n)\n\nreplace zap-proto.io/zip => "+zipDir+"\n"))
 	write("go.sum", sum)
 	write("p/client.go", sdk.Source)

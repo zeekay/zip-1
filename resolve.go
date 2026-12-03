@@ -60,7 +60,7 @@ import (
 	"sync/atomic"
 
 	luxlog "github.com/luxfi/log"
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 
 	"zap-proto.io/zip/internal/jsonenc"
 )

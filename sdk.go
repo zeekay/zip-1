@@ -556,7 +556,7 @@ func (g *render) render(a *App) []byte {
 	}
 	b.WriteString("\n")
 	if len(g.wire) > 0 {
-		b.WriteString("\tzap \"github.com/zap-proto/go\"\n")
+		b.WriteString("\tzap \"zap-proto.io/go\"\n")
 	}
 	b.WriteString("\t\"zap-proto.io/zip\"\n)\n\n")
 

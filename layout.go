@@ -341,7 +341,7 @@ func one(path string, ts []reflect.Type, want map[reflect.Type]bool) (Layout, er
 			fmt.Fprintf(&out, "\t%q\n", q)
 		}
 	}
-	fmt.Fprint(&out, "\n\tzap \"github.com/zap-proto/go\"\n")
+	fmt.Fprint(&out, "\n\tzap \"zap-proto.io/go\"\n")
 	for _, q := range paths {
 		if !p.plain[q] || strings.Contains(q, ".") {
 			fmt.Fprintf(&out, "\t%s %q\n", p.alias[q], q)

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/zap-proto/fiber/v3"
+	"zap-proto.io/fiber/v3"
 )
 
 // serve starts the app on a real socket. That is the point: fiber's in-memory

@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	fiber "github.com/zap-proto/fiber/v3"
+	fiber "zap-proto.io/fiber/v3"
 )
 
 // The PER-CALLER half of the door. A typed op is a value known at build time and

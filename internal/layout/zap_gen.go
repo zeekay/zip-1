@@ -8,7 +8,7 @@ import (
 	"math"
 	"strings"
 
-	zap "github.com/zap-proto/go"
+	zap "zap-proto.io/go"
 )
 
 // ---- Ided --------------------------------------------------------------

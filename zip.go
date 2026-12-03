@@ -36,8 +36,8 @@ import (
 	"time"
 
 	luxlog "github.com/luxfi/log"
-	"github.com/zap-proto/fiber/v3"
-	zapmcp "github.com/zap-proto/mcp"
+	"zap-proto.io/fiber/v3"
+	zapmcp "zap-proto.io/mcp"
 
 	"zap-proto.io/zip/internal/jsonenc"
 )
