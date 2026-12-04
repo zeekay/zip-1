@@ -1,11 +1,13 @@
 package zip
 
 import (
+	"encoding/json"
 	"io"
 	"io/fs"
 	"mime"
 	"net/http"
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -13,13 +15,19 @@ import (
 	"github.com/zap-proto/fiber/v3"
 )
 
-// StaticOption configures Static. Zero options serve fsys as-is.
+// StaticOption configures Static and Site. Zero options on Static serve fsys as-is.
 type StaticOption func(*staticConfig)
 
 type staticConfig struct {
-	fallback    string
-	index       string // dir-request index document (e.g. "index.html"); "" disables.
-	stripPrefix string // request-path prefix to strip; "" uses the route's "*" capture.
+	fallback      string
+	index         string // dir-request index document (e.g. "index.html"); "" disables.
+	stripPrefix   string // request-path prefix to strip; "" uses the route's "*" capture.
+	cleanURLs     bool   // try name.html and name/index.html for extensionless paths.
+	precompressed bool   // negotiate .br and .gz siblings via Accept-Encoding.
+	cacheControl  bool   // emit CacheControlFor(logicalName, htmlCache).
+	htmlCache     string // override Cache-Control on .html/.htm documents.
+	fallbackTable bool   // resolve extensionless paths against _fallback.json in fsys.
+	notFound      string // custom 404 document (e.g. "404.html") when nothing matched.
 }
 
 // WithFallback serves name (e.g. "index.html") when the requested file does
@@ -43,6 +51,63 @@ func WithStripPrefix(prefix string) StaticOption {
 	return func(c *staticConfig) { c.stripPrefix = prefix }
 }
 
+// WithCleanURLs resolves extensionless request paths (e.g. "/pricing") to
+// "pricing.html" or "pricing/index.html" when no exact file matches.
+func WithCleanURLs() StaticOption {
+	return func(c *staticConfig) { c.cleanURLs = true }
+}
+
+// WithPrecompressed negotiates precompressed sibling files (.br brotli first,
+// then .gz gzip) when the client's Accept-Encoding header accepts them,
+// preserving the logical asset's Content-Type and setting Content-Encoding and
+// Vary: Accept-Encoding.
+func WithPrecompressed() StaticOption {
+	return func(c *staticConfig) { c.precompressed = true }
+}
+
+// WithCacheControl stamps CacheControlFor(name, htmlOverride) on every served
+// file: 1-year immutable for fingerprinted build assets, htmlOverride (or 60s
+// browser / 24h edge when empty) for HTML documents, and 1h for everything else.
+func WithCacheControl(htmlOverride string) StaticOption {
+	return func(c *staticConfig) {
+		c.cacheControl = true
+		c.htmlCache = htmlOverride
+	}
+}
+
+// WithFallbackTable resolves unmatched extensionless paths against a
+// `_fallback.json` prefix-to-HTML table at the root of fsys (e.g.
+// `{"/chat": "chat.html", "/dev": "dev.html"}`), matching the longest segment
+// prefix. Paths with file extensions never match a fallback route, so missing
+// JS/CSS chunks remain honest 404s.
+func WithFallbackTable() StaticOption {
+	return func(c *staticConfig) { c.fallbackTable = true }
+}
+
+// WithNotFound serves name (e.g. "404.html") with status 404 when no file or
+// fallback route matches, while answering missing .json/+json requests with a
+// JSON 404 body so fetch().json() callers never parse HTML.
+func WithNotFound(name string) StaticOption {
+	return func(c *staticConfig) { c.notFound = name }
+}
+
+// Site returns a leaf Handler that serves a complete static site export from
+// fsys with clean extensionless URLs (.html and /index.html), precompressed
+// .br/.gz negotiation, canonical asset-class Cache-Control, `_fallback.json`
+// deep-link prefix routing, and `404.html` / JSON-404 handling enabled by
+// default. Additional StaticOptions override the defaults.
+func Site(fsys fs.FS, opts ...StaticOption) Handler {
+	 base := []StaticOption{
+		WithIndex("index.html"),
+		WithCleanURLs(),
+		WithPrecompressed(),
+		WithCacheControl(""),
+		WithFallbackTable(),
+		WithNotFound("404.html"),
+	}
+	return Static(fsys, append(base, opts...)...)
+}
+
 // Static returns a leaf Handler that serves files from fsys. Register it on a
 // wildcard route; the "*" capture selects the file:
 //
@@ -53,15 +118,14 @@ func WithStripPrefix(prefix string) StaticOption {
 //   - The subpath is cleaned and checked with fs.ValidPath; any ".." escape or
 //     absolute path is rejected fail-closed with 404 — Static can never read
 //     outside fsys.
-//   - A missing file yields c.Next(), so a later more-specific route or a SPA
-//     catch-all still wins — never a 500.
+//   - A missing file yields c.Next() (unless WithNotFound answers it), so a
+//     later more-specific route or a SPA catch-all still wins — never a 500.
 //   - Sets Content-Type (by extension), Content-Length and Last-Modified;
 //     honours HEAD and If-Modified-Since (304).
 //   - Advertises Accept-Ranges and serves one byte range per request: 206 with
 //     Content-Range, 416 for a span the file does not have, and the whole file
 //     for a Range it declines to honour. If-Range is respected. A file whose
 //     fs.File cannot seek is always served whole.
-//   - Nothing else — no compression, no directory listing.
 //
 // fsys is any fs.FS: an embed.FS for baked-in assets or os.DirFS(dir) for a
 // directory on disk. Both are traversal-safe by construction; the fs.ValidPath
@@ -86,15 +150,50 @@ func Static(fsys fs.FS, opts ...StaticOption) Handler {
 		if name == "" {
 			return c.Next() // dir/root with no index → let a later route win
 		}
-		f, info, ok := cfg.open(fsys, name)
-		if !ok && cfg.fallback != "" && name != cfg.fallback {
-			f, info, ok = cfg.open(fsys, cfg.fallback) // SPA fallback: serve the shell
-		}
+		f, info, resolved, ok := cfg.resolve(fsys, name)
 		if !ok {
+			if cfg.notFound != "" {
+				return cfg.serveNotFound(c, fsys, name)
+			}
 			return c.Next() // missing → SPA catch-all / next route wins
 		}
-		return serveFile(c, f, info)
+		return cfg.serveResolved(c, fsys, resolved, f, info)
 	})
+}
+
+// resolve attempts to open name in fsys, applying cleanURLs (.html and
+// /index.html), _fallback.json prefix routing, and SPA fallback in order.
+func (cfg staticConfig) resolve(fsys fs.FS, name string) (fs.File, fs.FileInfo, string, bool) {
+	if f, info, resolved, ok := cfg.openNamed(fsys, name); ok {
+		return f, info, resolved, true
+	}
+	ext := path.Ext(name)
+	if cfg.cleanURLs && ext == "" {
+		if f, info, resolved, ok := cfg.openNamed(fsys, name+".html"); ok {
+			return f, info, resolved, true
+		}
+		if f, info, resolved, ok := cfg.openNamed(fsys, name+"/index.html"); ok {
+			return f, info, resolved, true
+		}
+	}
+	if cfg.fallbackTable && ext == "" {
+		if page, ok := lookupFallbackRoute(fsys, name); ok {
+			if f, info, resolved, ok := cfg.openNamed(fsys, page); ok {
+				return f, info, resolved, true
+			}
+		}
+	}
+	if cfg.fallback != "" && name != cfg.fallback && ext == "" {
+		if f, info, resolved, ok := cfg.openNamed(fsys, cfg.fallback); ok {
+			return f, info, resolved, true
+		}
+	} else if cfg.fallback != "" && name != cfg.fallback && !cfg.cleanURLs && !cfg.fallbackTable {
+		// Preserve legacy WithFallback behavior on bare Static when cleanURLs is off.
+		if f, info, resolved, ok := cfg.openNamed(fsys, cfg.fallback); ok {
+			return f, info, resolved, true
+		}
+	}
+	return nil, nil, "", false
 }
 
 // staticClean maps a raw wildcard subpath to a validated fs path. ok=false is
@@ -119,28 +218,124 @@ func staticClean(sub, index string) (name string, ok bool) {
 // document when configured. ok=false for missing files, directories without an
 // index, and unreadable entries — all of which the caller turns into c.Next().
 func (cfg staticConfig) open(fsys fs.FS, name string) (fs.File, fs.FileInfo, bool) {
+	f, info, _, ok := cfg.openNamed(fsys, name)
+	return f, info, ok
+}
+
+func (cfg staticConfig) openNamed(fsys fs.FS, name string) (fs.File, fs.FileInfo, string, bool) {
+	f, err := fsys.Open(name)
+	if err != nil {
+		return nil, nil, "", false
+	}
+	info, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
+		return nil, nil, "", false
+	}
+	if !info.IsDir() {
+		return f, info, name, true
+	}
+	// Directory: serve its index document, or fall through.
+	_ = f.Close()
+	if cfg.index == "" {
+		return nil, nil, "", false
+	}
+	idxPath := path.Join(name, cfg.index)
+	f, err = fsys.Open(idxPath)
+	if err != nil {
+		return nil, nil, "", false
+	}
+	info, err = f.Stat()
+	if err != nil || info.IsDir() {
+		_ = f.Close()
+		return nil, nil, "", false
+	}
+	return f, info, idxPath, true
+}
+
+func (cfg staticConfig) serveResolved(c *Ctx, fsys fs.FS, logicalName string, f fs.File, info fs.FileInfo) error {
+	if cfg.cacheControl {
+		c.fc.Set(fiber.HeaderCacheControl, CacheControlFor(logicalName, cfg.htmlCache))
+	}
+	ctype := staticContentType(logicalName)
+	c.fc.Set(fiber.HeaderContentType, ctype)
+
+	if cfg.precompressed && c.fc.Get(fiber.HeaderRange) == "" {
+		if enc, ef, einfo, ok := openPrecompressed(fsys, logicalName, c.fc.Get(fiber.HeaderAcceptEncoding)); ok {
+			_ = f.Close()
+			c.fc.Set(fiber.HeaderContentEncoding, enc)
+			c.fc.Set(fiber.HeaderVary, fiber.HeaderAcceptEncoding)
+			return Content(c, einfo.ModTime(), einfo.Size(), ef)
+		}
+	}
+	return Content(c, info.ModTime(), info.Size(), f)
+}
+
+func (cfg staticConfig) serveNotFound(c *Ctx, fsys fs.FS, name string) error {
+	ctype := staticContentType(name)
+	if isJSONMediaType(ctype) {
+		c.fc.Set(fiber.HeaderContentType, "application/json; charset=utf-8")
+		c.fc.Set(fiber.HeaderCacheControl, "no-cache")
+		body, _ := json.Marshal(map[string]string{"error": "not found", "path": c.fc.Path()})
+		c.fc.Status(fiber.StatusNotFound)
+		return c.fc.Send(body)
+	}
+	if f, info, _, ok := cfg.openNamed(fsys, cfg.notFound); ok {
+		defer func() { _ = f.Close() }()
+		if b, err := io.ReadAll(f); err == nil && info.Size() >= 0 {
+			c.fc.Set(fiber.HeaderContentType, "text/html; charset=utf-8")
+			c.fc.Set(fiber.HeaderCacheControl, "no-cache")
+			c.fc.Status(fiber.StatusNotFound)
+			if c.fc.Method() == fiber.MethodHead {
+				c.fc.Set(fiber.HeaderContentLength, strconv.Itoa(len(b)))
+				return nil
+			}
+			return c.fc.Send(b)
+		}
+	}
+	return ErrNotFound("not found")
+}
+
+func staticContentType(name string) string {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".wasm":
+		return "application/wasm"
+	case ".data", ".mem", ".unityweb", ".pck":
+		return fiber.MIMEOctetStream
+	}
+	if ctype := mime.TypeByExtension(path.Ext(name)); ctype != "" {
+		return ctype
+	}
+	return fiber.MIMEOctetStream
+}
+
+func isJSONMediaType(ct string) bool {
+	base, _, _ := strings.Cut(ct, ";")
+	base = strings.TrimSpace(base)
+	return base == "application/json" || base == "text/json" || strings.HasSuffix(base, "+json")
+}
+
+func openPrecompressed(fsys fs.FS, name, acceptEncoding string) (string, fs.File, fs.FileInfo, bool) {
+	ae := strings.ToLower(acceptEncoding)
+	if acceptsEncodingToken(ae, "br") {
+		if f, info, ok := openRegular(fsys, name+".br"); ok {
+			return "br", f, info, true
+		}
+	}
+	if acceptsEncodingToken(ae, "gzip") {
+		if f, info, ok := openRegular(fsys, name+".gz"); ok {
+			return "gzip", f, info, true
+		}
+	}
+	return "", nil, nil, false
+}
+
+func openRegular(fsys fs.FS, name string) (fs.File, fs.FileInfo, bool) {
 	f, err := fsys.Open(name)
 	if err != nil {
 		return nil, nil, false
 	}
 	info, err := f.Stat()
-	if err != nil {
-		_ = f.Close()
-		return nil, nil, false
-	}
-	if !info.IsDir() {
-		return f, info, true
-	}
-	// Directory: serve its index document, or fall through.
-	_ = f.Close()
-	if cfg.index == "" {
-		return nil, nil, false
-	}
-	f, err = fsys.Open(path.Join(name, cfg.index))
-	if err != nil {
-		return nil, nil, false
-	}
-	info, err = f.Stat()
 	if err != nil || info.IsDir() {
 		_ = f.Close()
 		return nil, nil, false
@@ -148,14 +343,120 @@ func (cfg staticConfig) open(fsys fs.FS, name string) (fs.File, fs.FileInfo, boo
 	return f, info, true
 }
 
+func acceptsEncodingToken(acceptEncoding, token string) bool {
+	if !strings.Contains(acceptEncoding, token) {
+		return false
+	}
+	for part := range strings.SplitSeq(acceptEncoding, ",") {
+		part = strings.TrimSpace(part)
+		if part == token || strings.HasPrefix(part, token+";") {
+			return !strings.Contains(part, "q=0") || strings.Contains(part, "q=0.")
+		}
+	}
+	return false
+}
+
+const (
+	fallbackTableFile       = "_fallback.json"
+	maxFallbackTableBytes   = 64 << 10
+	maxFallbackTableEntries = 256
+)
+
+func lookupFallbackRoute(fsys fs.FS, rel string) (string, bool) {
+	f, err := fsys.Open(fallbackTableFile)
+	if err != nil {
+		return "", false
+	}
+	defer func() { _ = f.Close() }()
+	b, err := io.ReadAll(io.LimitReader(f, maxFallbackTableBytes+1))
+	if err != nil || len(b) > maxFallbackTableBytes {
+		return "", false
+	}
+	var raw map[string]string
+	if json.Unmarshal(b, &raw) != nil || len(raw) == 0 || len(raw) > maxFallbackTableEntries {
+		return "", false
+	}
+	table := make(map[string]string, len(raw))
+	for prefix, page := range raw {
+		p := strings.TrimPrefix(path.Clean("/"+strings.TrimSpace(prefix)), "/")
+		if p == "." {
+			p = ""
+		}
+		target := strings.TrimPrefix(path.Clean("/"+strings.TrimSpace(page)), "/")
+		if !fs.ValidPath(target) {
+			return "", false
+		}
+		ext := path.Ext(target)
+		if ext != ".html" && ext != ".htm" {
+			return "", false
+		}
+		if _, dup := table[p]; dup {
+			return "", false
+		}
+		table[p] = target
+	}
+	for p := rel; ; {
+		if page, ok := table[p]; ok {
+			return page, true
+		}
+		if p == "" {
+			return "", false
+		}
+		if i := strings.LastIndexByte(p, '/'); i >= 0 {
+			p = p[:i]
+		} else {
+			p = ""
+		}
+	}
+}
+
+var (
+	staticBuildOutputPrefixes = []string{"assets/", "_next/static/"}
+	staticFingerprintRE       = regexp.MustCompile(`[.\-_][0-9a-fA-F]{8,}\.[a-z0-9]+$`)
+)
+
+// CacheControlFor returns the canonical Cache-Control header value for a static
+// asset key: 1-year immutable for fingerprinted build assets, htmlOverride (or
+// 60s browser / 24h shared cache when empty) for HTML documents, and 1h for all
+// other assets.
+func CacheControlFor(key, htmlOverride string) string {
+	switch ext := path.Ext(key); {
+	case ext == ".html" || ext == ".htm":
+		if strings.TrimSpace(htmlOverride) != "" {
+			return htmlOverride
+		}
+		return "public, max-age=60, s-maxage=86400"
+	case Immutable(key):
+		return "public, max-age=31536000, immutable"
+	default:
+		return "public, max-age=3600"
+	}
+}
+
+// Immutable reports whether key names a content-addressed build artifact whose
+// URL changes whenever its bytes change.
+func Immutable(key string) bool {
+	switch path.Ext(key) {
+	case ".js", ".mjs", ".css", ".woff", ".woff2", ".png", ".jpg", ".jpeg",
+		".gif", ".svg", ".webp", ".avif", ".ico", ".ttf", ".otf", ".wasm",
+		".data", ".pck", ".unityweb", ".mem",
+		".mp4", ".webm", ".mov", ".m4v", ".ogv":
+		k := strings.TrimPrefix(key, "/")
+		for _, p := range staticBuildOutputPrefixes {
+			if strings.HasPrefix(k, p) {
+				return true
+			}
+		}
+		return staticFingerprintRE.MatchString(path.Base(key))
+	}
+	return false
+}
+
 // serveFile names the content type Static is willing to guess — the stored
 // file's own extension — and hands the rest to [Content], which owns the
 // conditional answer, the range and the ownership of f.
 func serveFile(c *Ctx, f fs.File, info fs.FileInfo) error {
-	ctype := mime.TypeByExtension(path.Ext(info.Name()))
-	if ctype == "" {
-		ctype = fiber.MIMEOctetStream
-	}
+	ctype := staticContentType(info.Name())
 	c.fc.Set(fiber.HeaderContentType, ctype)
 	return Content(c, info.ModTime(), info.Size(), f)
 }

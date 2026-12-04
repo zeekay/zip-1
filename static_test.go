@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/zap-proto/zip"
 )
@@ -229,5 +230,76 @@ func TestStatic_IfModifiedSince304(t *testing.T) {
 	}
 	if body2 != "" {
 		t.Fatalf("304 body %q, want empty", body2)
+	}
+}
+
+func TestSite_CleanURLsPrecompressedFallbackAndCache(t *testing.T) {
+	fsys := fstest.MapFS{
+		"index.html":                  {Data: []byte("<h1>Home</h1>")},
+		"pricing.html":                {Data: []byte("<h1>Pricing</h1>")},
+		"docs/index.html":             {Data: []byte("<h1>Docs</h1>")},
+		"blog/_fallback.html":         {Data: []byte("<h1>Blog Post Shell</h1>")},
+		"404.html":                    {Data: []byte("<h1>Not Found</h1>")},
+		"_fallback.json":              {Data: []byte(`{"/blog/":"blog/_fallback.html"}`)},
+		"assets/app-a1b2c3d4.js":      {Data: []byte("console.log('raw');")},
+		"assets/app-a1b2c3d4.js.br":   {Data: []byte("BR-BYTES")},
+		"assets/app-a1b2c3d4.js.gz":   {Data: []byte("GZ-BYTES")},
+		"robots.txt":                  {Data: []byte("User-agent: *\nAllow: /\n")},
+	}
+
+	app := zip.New(zip.Config{DisableStartupMessage: true})
+	app.Raw("GET", "/*", zip.Site(fsys))
+
+	// 1. Root index.html + HTML Cache-Control
+	if resp, body := serve(t, app, "GET", "/", nil); resp.StatusCode != 200 || body != "<h1>Home</h1>" {
+		t.Fatalf("/: status=%d body=%q", resp.StatusCode, body)
+	} else if cc := resp.Header.Get("Cache-Control"); cc != "public, max-age=60, s-maxage=86400" {
+		t.Fatalf("/ Cache-Control=%q, want html default", cc)
+	}
+
+	// 2. Clean URLs: /pricing -> pricing.html, /docs -> docs/index.html
+	if resp, body := serve(t, app, "GET", "/pricing", nil); resp.StatusCode != 200 || body != "<h1>Pricing</h1>" {
+		t.Fatalf("/pricing: status=%d body=%q", resp.StatusCode, body)
+	}
+	if resp, body := serve(t, app, "GET", "/docs", nil); resp.StatusCode != 200 || body != "<h1>Docs</h1>" {
+		t.Fatalf("/docs: status=%d body=%q", resp.StatusCode, body)
+	}
+
+	// 3. Precompressed negotiation: Brotli preferred over Gzip, Vary set, logical Content-Type kept
+	if resp, body := serve(t, app, "GET", "/assets/app-a1b2c3d4.js", map[string]string{"Accept-Encoding": "gzip, br"}); resp.StatusCode != 200 || body != "BR-BYTES" {
+		t.Fatalf("br asset: status=%d body=%q", resp.StatusCode, body)
+	} else {
+		if ce := resp.Header.Get("Content-Encoding"); ce != "br" {
+			t.Fatalf("Content-Encoding=%q, want br", ce)
+		}
+		if vary := resp.Header.Get("Vary"); !strings.Contains(vary, "Accept-Encoding") {
+			t.Fatalf("Vary=%q, want Accept-Encoding", vary)
+		}
+		if ct := resp.Header.Get("Content-Type"); !strings.Contains(ct, "javascript") {
+			t.Fatalf("Content-Type=%q, want javascript", ct)
+		}
+		if cc := resp.Header.Get("Cache-Control"); cc != "public, max-age=31536000, immutable" {
+			t.Fatalf("Cache-Control=%q, want immutable", cc)
+		}
+	}
+
+	// 4. Gzip fallback when br not accepted
+	if resp, body := serve(t, app, "GET", "/assets/app-a1b2c3d4.js", map[string]string{"Accept-Encoding": "gzip"}); resp.StatusCode != 200 || body != "GZ-BYTES" || resp.Header.Get("Content-Encoding") != "gzip" {
+		t.Fatalf("gzip asset: status=%d ce=%q body=%q", resp.StatusCode, resp.Header.Get("Content-Encoding"), body)
+	}
+
+	// 5. Dynamic route fallback via _fallback.json
+	if resp, body := serve(t, app, "GET", "/blog/zen5-launch", nil); resp.StatusCode != 200 || body != "<h1>Blog Post Shell</h1>" {
+		t.Fatalf("/blog/zen5-launch: status=%d body=%q, want fallback shell", resp.StatusCode, body)
+	}
+
+	// 6. Custom 404.html with status 404 on missing page
+	if resp, body := serve(t, app, "GET", "/nonexistent-page", nil); resp.StatusCode != 404 || body != "<h1>Not Found</h1>" {
+		t.Fatalf("/nonexistent-page: status=%d body=%q, want 404.html", resp.StatusCode, body)
+	}
+
+	// 7. Missing .json returns JSON 404, not HTML
+	if resp, body := serve(t, app, "GET", "/api/missing.json", nil); resp.StatusCode != 404 || !strings.Contains(resp.Header.Get("Content-Type"), "application/json") || !strings.Contains(body, `"not found"`) {
+		t.Fatalf("/api/missing.json: status=%d ct=%q body=%q", resp.StatusCode, resp.Header.Get("Content-Type"), body)
 	}
 }
