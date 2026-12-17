@@ -200,3 +200,36 @@ func TestWarm_AgeStillReclaimsUnderTheCeiling(t *testing.T) {
 		t.Fatalf("%d still running", len(runningPIDs(t, app)))
 	}
 }
+
+// TestWarm_ABurstOfRarelyUsedDoesNotPushOutTheOftenUsed: a plugin callers keep
+// asking for outranks a newer one asked once, even though the newer one was
+// used last. Ranked by recency alone, demo0 would be the first one stopped.
+func TestWarm_ABurstOfRarelyUsedDoesNotPushOutTheOftenUsed(t *testing.T) {
+	const plugins, warm = 6, 2
+	app := warmHost(t, plugins, warm, time.Hour)
+
+	for range 5 {
+		if status, body := call(t, app, "GET", "/v1/demo0/version", ""); status != 200 {
+			t.Fatalf("demo0: status=%d body=%q", status, body)
+		}
+	}
+	for i := 1; i < plugins; i++ { // the burst, each asked once, all newer than demo0
+		if status, body := call(t, app, "GET", fmt.Sprintf("/v1/demo%d/version", i), ""); status != 200 {
+			t.Fatalf("demo%d: status=%d body=%q", i, status, body)
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+
+	live := map[string]bool{}
+	for _, p := range app.Plugins() {
+		if p.Running {
+			live[p.Name] = true
+		}
+	}
+	if !live["demo0"] {
+		t.Errorf("demo0, asked five times, was stopped to make room for plugins asked once; running: %v", live)
+	}
+	if n := len(live); n != warm {
+		t.Errorf("%d running, want the ceiling %d", n, warm)
+	}
+}

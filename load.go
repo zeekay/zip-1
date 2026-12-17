@@ -253,7 +253,16 @@ type plugin struct {
 	// plugin nothing has asked for is one nothing needs running.
 	lastUse   atomic.Int64
 	evictions atomic.Int64
-	closed    bool // Shutdown ran; the supervisor must stop resurrecting it
+
+	// uses counts the requests and starts this plugin has been given: one atomic
+	// add on the request path and nothing more. heat turns the count into a
+	// decayed rate when the host ranks plugins for eviction; see warmth.
+	uses     atomic.Int64
+	heatMu   sync.Mutex
+	heat     float64
+	heatAt   time.Time
+	heatSeen int64
+	closed   bool // Shutdown ran; the supervisor must stop resurrecting it
 
 	// disabled means Unload took it down deliberately. Without this a LAZY
 	// plugin — the affordable default for a host composing many services — is
@@ -324,6 +333,7 @@ func (h hold) release() {
 	}
 	if h.p.idle > 0 {
 		h.p.lastUse.Store(time.Now().UnixNano())
+		h.p.uses.Add(1)
 	}
 	h.in.busy.Add(-1)
 }

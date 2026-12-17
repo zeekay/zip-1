@@ -3,6 +3,7 @@ package zip
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"slices"
 	"sync"
 	"time"
@@ -29,7 +30,6 @@ import (
 // the retirement and it returns. Eviction clears cur BEFORE the child dies, so
 // that CAS always fails and no restart storm follows. It is the same contract
 // Unload and Reload use, minus the disabled flag.
-
 
 // Evict reclaims plugin processes under two bounds and reports how many it
 // stopped: first every lazy plugin that has not served for its IdleAfter, then,
@@ -111,6 +111,47 @@ func (a *App) makeRoom(starter *plugin, deadline time.Time) error {
 	}
 }
 
+// heatHalfLife is how long a use counts for half as much as it did. A plugin
+// asked once a minute carries about 14 units of heat; one asked once and left
+// alone falls under one in ten minutes.
+const heatHalfLife = 10 * time.Minute
+
+// warmth is p's decayed use count at now: every request it has served, each
+// weighted by 2^-(age/heatHalfLife). It is read where a plugin is ranked for
+// eviction, never on the request path, which pays only the atomic add that
+// feeds it.
+//
+// Ranking by recency alone lets a burst of rarely used plugins push out the
+// ones callers keep coming back to: the burst is newer than the regulars, so
+// the regulars are the coldest by last use. Ranked by warmth a plugin asked
+// often stays above one asked once, however new the second is.
+func (p *plugin) warmth(now time.Time) float64 {
+	p.heatMu.Lock()
+	defer p.heatMu.Unlock()
+	n := p.uses.Load()
+	if !p.heatAt.IsZero() {
+		p.heat *= math.Exp2(-now.Sub(p.heatAt).Seconds() / heatHalfLife.Seconds())
+	}
+	p.heat += float64(n - p.heatSeen)
+	p.heatSeen, p.heatAt = n, now
+	return p.heat
+}
+
+// byWarmth orders plugins coldest first: least warm, and among equals the one
+// whose last request ended longest ago.
+func byWarmth(ps []*plugin, now time.Time) {
+	heat := make(map[*plugin]float64, len(ps))
+	for _, p := range ps {
+		heat[p] = p.warmth(now)
+	}
+	slices.SortFunc(ps, func(x, y *plugin) int {
+		if c := cmp.Compare(heat[x], heat[y]); c != 0 {
+			return c
+		}
+		return cmp.Compare(x.lastUse.Load(), y.lastUse.Load())
+	})
+}
+
 // room is one look for room under roomMu, and reports whether it took one.
 //
 // Over the ceiling is admitted only when nothing could ever make room: no
@@ -172,9 +213,7 @@ func (a *App) census(starter *plugin) (live int, idle []*plugin, busy int) {
 		}
 		idle = append(idle, p)
 	}
-	slices.SortFunc(idle, func(x, y *plugin) int {
-		return cmp.Compare(x.lastUse.Load(), y.lastUse.Load())
-	})
+	byWarmth(idle, time.Now())
 	return live, idle, busy
 }
 
@@ -209,8 +248,10 @@ func (a *App) pluginSet() []*plugin {
 // before the first plugin was 15 minutes idle. A count is a bound the burst
 // cannot outrun.
 //
-// LEAST RECENT USE, because the plugin that has gone longest without a request
-// is the one whose restart is least likely to be paid for by a caller waiting.
+// LEAST USED, DECAYED OVER TIME (see warmth), because the plugin asked for least
+// is the one whose restart is least likely to be paid for by a caller waiting,
+// and a plugin asked for once is not as likely to be asked again as one asked
+// for every minute.
 //
 // The cap counts every RUNNING plugin, including the ones it may not stop: they
 // hold the same memory, so counting only the evictable ones would authorise the
@@ -238,12 +279,10 @@ func (a *App) evictOver(warm int, now time.Time) int {
 	if live <= warm {
 		return 0
 	}
-	// Ascending by last use, so the front of the slice is the coldest. lastUse
-	// is stamped when a request ENDS, so a plugin that has been answering for a
+	// Ascending by warmth, so the front of the slice is the coldest; lastUse
+	// breaks a tie and is stamped when a request ENDS, so a plugin that has been answering for a
 	// minute is not mistaken for one asked a minute ago and since forgotten.
-	slices.SortFunc(evictable, func(x, y *plugin) int {
-		return cmp.Compare(x.lastUse.Load(), y.lastUse.Load())
-	})
+	byWarmth(evictable, now)
 	stopped := 0
 	for _, p := range evictable {
 		if live-stopped <= warm {
